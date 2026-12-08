@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "siem-log-telemetry-pipeline"
+version = "0.1.0"
+description = "Python automation pipeline to ingest, normalize, and analyze Syslog and Windows Event telemetry for security detections."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["cybersecurity", "siem", "syslog", "windows-events", "telemetry", "log-parsing", "detection-engineering"]
+
+[project.scripts]
+siem-pipeline = "siem_telemetry_pipeline.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
