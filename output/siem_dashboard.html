@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SIEM Log Telemetry &amp; Detection Dashboard</title>
+<style>
+  :root {
+    --bg: #0f172a; --surface: #1e293b; --surface-2: #0b1220; --border: #334155;
+    --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8;
+    --crit: #ef4444; --high: #f97316; --med: #eab308; --low: #3b82f6; --ok: #10b981;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+  .container { max-width: 1380px; margin: 0 auto; padding: 28px 24px 48px; }
+  header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 24px; }
+  h1 { margin: 0; font-size: 1.65rem; letter-spacing: -0.02em; }
+  .meta-line { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  .kpi-value { font-size: 1.7rem; font-weight: 700; margin-top: 4px; }
+  .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+  .panel-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; margin-bottom: 24px; }
+  @media (max-width: 960px) { .panel-grid { grid-template-columns: 1fr; } }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+  .panel h2 { margin: 0 0 12px; font-size: 1.02rem; }
+  .stat-pill { display: flex; justify-content: space-between; align-items: center; background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; margin-bottom: 8px; }
+  .stat-rate { font-size: 1.15rem; font-weight: 700; color: var(--ok); }
+  .mitre-chip { display: inline-block; margin: 0 4px 4px 0; padding: 2px 7px; border-radius: 4px; font-size: 0.74rem; background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tab-btn { background: var(--surface); color: var(--muted); border: 1px solid var(--border); padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+  .tab-btn.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+  .controls-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+  .controls-bar input, .controls-bar select { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 7px; padding: 8px 12px; font-size: 0.88rem; }
+  .controls-bar input { flex: 1; min-width: 240px; }
+  .table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; position: sticky; top: 0; }
+  tr:hover td { background: rgba(56, 189, 248, 0.05); }
+  code { background: var(--surface-2); padding: 2px 5px; border-radius: 4px; font-size: 0.8rem; color: #e2e8f0; }
+  .subtext { color: var(--muted); font-size: 0.77rem; margin-top: 2px; }
+  .muted { color: var(--muted); }
+  .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 700; }
+  .badge-critical { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid var(--crit); }
+  .badge-high { background: rgba(249,115,22,0.18); color: #fdba74; border: 1px solid var(--high); }
+  .badge-medium { background: rgba(234,179,8,0.18); color: #fde047; border: 1px solid var(--med); }
+  .badge-low { background: rgba(59,130,246,0.18); color: #93c5fd; border: 1px solid var(--low); }
+  .hidden { display: none; }
+  footer { margin-top: 24px; color: var(--muted); font-size: 0.8rem; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1>SIEM Log Telemetry &amp; Security Detection Dashboard</h1>
+      <div class="meta-line">Run Timestamp: <code>2026-12-10T16:30:00Z</code> &middot; Rules Evaluated: <code>8</code></div>
+    </div>
+    <div class="meta-line">SIEM-Log-Telemetry-Pipeline</div>
+  </header>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-label">Normalized Events</div>
+      <div class="kpi-value" style="color: var(--accent);">40</div>
+      <div class="kpi-sub">41 raw records (97.6% parsed)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Alerts</div>
+      <div class="kpi-value" style="color: var(--crit);">11</div>
+      <div class="kpi-sub">Crit: 4 &middot; High: 4 &middot; Med: 3 &middot; Low: 0</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Parse Errors</div>
+      <div class="kpi-value">1</div>
+      <div class="kpi-sub">Malformed lines isolated safely</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">MITRE Techniques</div>
+      <div class="kpi-value">9</div>
+      <div class="kpi-sub">Unique ATT&amp;CK IDs triggered</div>
+    </div>
+  </section>
+
+  <section class="panel-grid">
+    <div class="panel">
+      <h2>Telemetry Ingestion Health</h2>
+      
+            <div class="stat-pill">
+              <div><strong>syslog_auth.log</strong><div class="subtext">25/26 parsed (1 errors)</div></div>
+              <div class="stat-rate">96.2%</div>
+            </div>
+            
+            <div class="stat-pill">
+              <div><strong>windows_security_events.json</strong><div class="subtext">15/15 parsed (0 errors)</div></div>
+              <div class="stat-rate">100.0%</div>
+            </div>
+            
+    </div>
+    <div class="panel">
+      <h2>Observed MITRE ATT&amp;CK Techniques</h2>
+      <div><span class="mitre-chip">T1003.008</span><span class="mitre-chip">T1070.001</span><span class="mitre-chip">T1078</span><span class="mitre-chip">T1078.002</span><span class="mitre-chip">T1098</span><span class="mitre-chip">T1110</span><span class="mitre-chip">T1110.001</span><span class="mitre-chip">T1110.003</span><span class="mitre-chip">T1548.003</span></div>
+    </div>
+  </section>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('alerts', this)">Security Alerts (11)</button>
+    <button class="tab-btn" onclick="switchTab('events', this)">Normalized Telemetry (40)</button>
+  </div>
+
+  <div class="controls-bar">
+    <input id="searchInput" type="search" placeholder="Search by Alert ID, host, user, IP, MITRE technique, event ID, or message..." oninput="applyFilters()" />
+    <select id="sevFilter" onchange="applyFilters()">
+      <option value="">All Severities</option>
+      <option value="Critical">Critical</option>
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+    </select>
+    <select id="srcFilter" onchange="applyFilters()" style="display:none;">
+      <option value="">All Sources</option>
+      <option value="syslog">syslog</option>
+      <option value="windows_security">windows_security</option>
+    </select>
+  </div>
+
+  <div id="tab-alerts" class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Alert</th>
+          <th>Severity</th>
+          <th>Detection &amp; Summary</th>
+          <th>Time Window (UTC)</th>
+          <th>Hosts &amp; IPs</th>
+          <th>Users</th>
+          <th>MITRE / Frameworks</th>
+          <th>Recommended Action</th>
+        </tr>
+      </thead>
+      <tbody id="alertsBody">
+        
+            <tr data-sev="Critical" data-search="alt-001 det-004 windows security audit log cleared critical dc-corp-01 adm_backup 10.10.99.44 t1070.001 nist 800-53 au-9 nist 800-53 si-4 cis 8.2 windows security audit log cleared on dc-corp-01 (user=adm_backup): the audit log was cleared.">
+              <td><code>ALT-001</code><div class="subtext">DET-004</div></td>
+              <td><span class="badge badge-critical">Critical</span><div class="subtext">1 event(s)</div></td>
+              <td><strong>Windows Security Audit Log Cleared</strong><div class="subtext">Windows Security Audit Log Cleared on DC-CORP-01 (user=adm_backup): The audit log was cleared.</div></td>
+              <td><code>2026-12-10T03:26:50Z</code><div class="subtext">to 2026-12-10T03:26:50Z</div></td>
+              <td>DC-CORP-01<div class="subtext">IPs: 10.10.99.44</div></td>
+              <td>adm_backup</td>
+              <td><span class="mitre-chip">T1070.001</span><div class="subtext">NIST 800-53 AU-9, NIST 800-53 SI-4, CIS 8.2</div></td>
+              <td>Initiate Sev-1 incident response immediately: preserve upstream SIEM copies, investigate the acting account, and audit recent privilege changes.</td>
+            </tr>
+            
+            <tr data-sev="Critical" data-search="alt-002 det-002 password spraying campaign critical srv-bastion-01 admin root ubuntu postgres test oracle 198.51.100.42 t1110.003 nist 800-53 ac-7 nist 800-53 ia-2 cis 8.11 password spraying campaign: 6 distinct user values observed within 10m for src_ip=198.51.100.42.">
+              <td><code>ALT-002</code><div class="subtext">DET-002</div></td>
+              <td><span class="badge badge-critical">Critical</span><div class="subtext">6 event(s)</div></td>
+              <td><strong>Password Spraying Campaign</strong><div class="subtext">Password Spraying Campaign: 6 distinct user values observed within 10m for src_ip=198.51.100.42.</div></td>
+              <td><code>2026-12-10T09:10:02Z</code><div class="subtext">to 2026-12-10T09:11:22Z</div></td>
+              <td>srv-bastion-01<div class="subtext">IPs: 198.51.100.42</div></td>
+              <td>admin, root, ubuntu, postgres, test, oracle</td>
+              <td><span class="mitre-chip">T1110.003</span><div class="subtext">NIST 800-53 AC-7, NIST 800-53 IA-2, CIS 8.11</div></td>
+              <td>Block source IP, check targeted accounts for subsequent successful logons or lockouts, and enforce MFA/conditional access policies.</td>
+            </tr>
+            
+            <tr data-sev="Critical" data-search="alt-003 det-002 password spraying campaign critical dc-corp-01 alopez jsmith mchen dpatel rkim dc-corp-01$ 192.0.2.88 t1110.003 nist 800-53 ac-7 nist 800-53 ia-2 cis 8.11 password spraying campaign: 6 distinct user values observed within 10m for src_ip=192.0.2.88.">
+              <td><code>ALT-003</code><div class="subtext">DET-002</div></td>
+              <td><span class="badge badge-critical">Critical</span><div class="subtext">6 event(s)</div></td>
+              <td><strong>Password Spraying Campaign</strong><div class="subtext">Password Spraying Campaign: 6 distinct user values observed within 10m for src_ip=192.0.2.88.</div></td>
+              <td><code>2026-12-10T09:30:05Z</code><div class="subtext">to 2026-12-10T09:33:10Z</div></td>
+              <td>DC-CORP-01<div class="subtext">IPs: 192.0.2.88</div></td>
+              <td>alopez, jsmith, mchen, dpatel, rkim, DC-CORP-01$</td>
+              <td><span class="mitre-chip">T1110.003</span><div class="subtext">NIST 800-53 AC-7, NIST 800-53 IA-2, CIS 8.11</div></td>
+              <td>Block source IP, check targeted accounts for subsequent successful logons or lockouts, and enforce MFA/conditional access policies.</td>
+            </tr>
+            
+            <tr data-sev="Critical" data-search="alt-004 det-003 brute-force followed by successful logon critical srv-bastion-01 svc_deploy 203.0.113.77 t1110 t1078 nist 800-53 si-4 nist 800-53 ir-4 cis 8.11 4 failed authentication attempts followed by successful login for src_ip=203.0.113.77, user=svc_deploy within 10m.">
+              <td><code>ALT-004</code><div class="subtext">DET-003</div></td>
+              <td><span class="badge badge-critical">Critical</span><div class="subtext">5 event(s)</div></td>
+              <td><strong>Brute-Force Followed by Successful Logon</strong><div class="subtext">4 failed authentication attempts followed by successful login for src_ip=203.0.113.77, user=svc_deploy within 10m.</div></td>
+              <td><code>2026-12-10T11:02:11Z</code><div class="subtext">to 2026-12-10T11:03:18Z</div></td>
+              <td>srv-bastion-01<div class="subtext">IPs: 203.0.113.77</div></td>
+              <td>svc_deploy</td>
+              <td><span class="mitre-chip">T1110</span><span class="mitre-chip">T1078</span><div class="subtext">NIST 800-53 SI-4, NIST 800-53 IR-4, CIS 8.11</div></td>
+              <td>Treat account as compromised: revoke active sessions immediately, reset credentials, inspect post-login commands, and isolate affected host.</td>
+            </tr>
+            
+            <tr data-sev="High" data-search="alt-005 det-005 privileged group membership escalation high dc-corp-01 adm_backup svc_helpdesk 10.10.99.44 t1098 nist 800-53 ac-2 nist 800-53 ac-6 cis 5.4 privileged group membership escalation on dc-corp-01 (user=adm_backup): a member was added to a security-enabled global group: domain admins.">
+              <td><code>ALT-005</code><div class="subtext">DET-005</div></td>
+              <td><span class="badge badge-high">High</span><div class="subtext">1 event(s)</div></td>
+              <td><strong>Privileged Group Membership Escalation</strong><div class="subtext">Privileged Group Membership Escalation on DC-CORP-01 (user=adm_backup): A member was added to a security-enabled global group: Domain Admins.</div></td>
+              <td><code>2026-12-10T03:24:12Z</code><div class="subtext">to 2026-12-10T03:24:12Z</div></td>
+              <td>DC-CORP-01<div class="subtext">IPs: 10.10.99.44</div></td>
+              <td>adm_backup, svc_helpdesk</td>
+              <td><span class="mitre-chip">T1098</span><div class="subtext">NIST 800-53 AC-2, NIST 800-53 AC-6, CIS 5.4</div></td>
+              <td>Verify change ticket authorization for the group addition; if unauthorized, remove the user immediately and audit both actor and target accounts.</td>
+            </tr>
+            
+            <tr data-sev="High" data-search="alt-006 det-001 ssh brute-force attempt high srv-bastion-01 admin root ubuntu postgres test oracle 198.51.100.42 t1110.001 nist 800-53 ac-7 nist 800-53 si-4 cis 8.11 ssh brute-force attempt: 6 events observed within 5m for src_ip=198.51.100.42.">
+              <td><code>ALT-006</code><div class="subtext">DET-001</div></td>
+              <td><span class="badge badge-high">High</span><div class="subtext">6 event(s)</div></td>
+              <td><strong>SSH Brute-Force Attempt</strong><div class="subtext">SSH Brute-Force Attempt: 6 events observed within 5m for src_ip=198.51.100.42.</div></td>
+              <td><code>2026-12-10T09:10:02Z</code><div class="subtext">to 2026-12-10T09:11:22Z</div></td>
+              <td>srv-bastion-01<div class="subtext">IPs: 198.51.100.42</div></td>
+              <td>admin, root, ubuntu, postgres, test, oracle</td>
+              <td><span class="mitre-chip">T1110.001</span><div class="subtext">NIST 800-53 AC-7, NIST 800-53 SI-4, CIS 8.11</div></td>
+              <td>Block offending source IP at perimeter firewall, verify no successful logins occurred from this IP, and confirm SSH password authentication is disabled.</td>
+            </tr>
+            
+            <tr data-sev="High" data-search="alt-007 det-006 suspicious privileged command execution high srv-bastion-01 svc_deploy root  t1548.003 t1003.008 nist 800-53 ac-6 nist 800-53 au-6 cis 5.4 suspicious privileged command execution on srv-bastion-01 (user=svc_deploy): /bin/cat /etc/shadow">
+              <td><code>ALT-007</code><div class="subtext">DET-006</div></td>
+              <td><span class="badge badge-high">High</span><div class="subtext">1 event(s)</div></td>
+              <td><strong>Suspicious Privileged Command Execution</strong><div class="subtext">Suspicious Privileged Command Execution on srv-bastion-01 (user=svc_deploy): /bin/cat /etc/shadow</div></td>
+              <td><code>2026-12-10T11:04:05Z</code><div class="subtext">to 2026-12-10T11:04:05Z</div></td>
+              <td>srv-bastion-01<div class="subtext">IPs: —</div></td>
+              <td>svc_deploy, root</td>
+              <td><span class="mitre-chip">T1548.003</span><span class="mitre-chip">T1003.008</span><div class="subtext">NIST 800-53 AC-6, NIST 800-53 AU-6, CIS 5.4</div></td>
+              <td>Review full session telemetry for the executing user, verify whether credential files were exfiltrated, and rotate exposed credentials.</td>
+            </tr>
+            
+            <tr data-sev="High" data-search="alt-008 det-005 privileged group membership escalation high srv-bastion-01 root svc_deploy  t1098 nist 800-53 ac-2 nist 800-53 ac-6 cis 5.4 privileged group membership escalation on srv-bastion-01 (user=root): add &#x27;svc_deploy&#x27; to group &#x27;sudo&#x27;">
+              <td><code>ALT-008</code><div class="subtext">DET-005</div></td>
+              <td><span class="badge badge-high">High</span><div class="subtext">1 event(s)</div></td>
+              <td><strong>Privileged Group Membership Escalation</strong><div class="subtext">Privileged Group Membership Escalation on srv-bastion-01 (user=root): add &#x27;svc_deploy&#x27; to group &#x27;sudo&#x27;</div></td>
+              <td><code>2026-12-10T11:04:41Z</code><div class="subtext">to 2026-12-10T11:04:41Z</div></td>
+              <td>srv-bastion-01<div class="subtext">IPs: —</div></td>
+              <td>root, svc_deploy</td>
+              <td><span class="mitre-chip">T1098</span><div class="subtext">NIST 800-53 AC-2, NIST 800-53 AC-6, CIS 5.4</div></td>
+              <td>Verify change ticket authorization for the group addition; if unauthorized, remove the user immediately and audit both actor and target accounts.</td>
+            </tr>
+            
+            <tr data-sev="Medium" data-search="alt-009 det-008 off-hours privileged logon medium srv-db-01 root 198.51.100.99 t1078.002 nist 800-53 ac-2(7) nist 800-53 au-6 cis 6.8 off-hours privileged logon at 02:14 utc on srv-db-01 by root from 198.51.100.99 (policy window 06:00-20:00 utc).">
+              <td><code>ALT-009</code><div class="subtext">DET-008</div></td>
+              <td><span class="badge badge-medium">Medium</span><div class="subtext">1 event(s)</div></td>
+              <td><strong>Off-Hours Privileged Logon</strong><div class="subtext">Off-hours privileged logon at 02:14 UTC on srv-db-01 by root from 198.51.100.99 (policy window 06:00-20:00 UTC).</div></td>
+              <td><code>2026-12-10T02:14:33Z</code><div class="subtext">to 2026-12-10T02:14:33Z</div></td>
+              <td>srv-db-01<div class="subtext">IPs: 198.51.100.99</div></td>
+              <td>root</td>
+              <td><span class="mitre-chip">T1078.002</span><div class="subtext">NIST 800-53 AC-2(7), NIST 800-53 AU-6, CIS 6.8</div></td>
+              <td>Confirm whether an approved maintenance window was active; if unscheduled, contact the account owner and review subsequent host activity.</td>
+            </tr>
+            
+            <tr data-sev="Medium" data-search="alt-010 det-008 off-hours privileged logon medium dc-corp-01 adm_backup 10.10.99.44 t1078.002 nist 800-53 ac-2(7) nist 800-53 au-6 cis 6.8 off-hours privileged logon at 03:22 utc on dc-corp-01 by adm_backup from 10.10.99.44 (policy window 06:00-20:00 utc).">
+              <td><code>ALT-010</code><div class="subtext">DET-008</div></td>
+              <td><span class="badge badge-medium">Medium</span><div class="subtext">1 event(s)</div></td>
+              <td><strong>Off-Hours Privileged Logon</strong><div class="subtext">Off-hours privileged logon at 03:22 UTC on DC-CORP-01 by adm_backup from 10.10.99.44 (policy window 06:00-20:00 UTC).</div></td>
+              <td><code>2026-12-10T03:22:45Z</code><div class="subtext">to 2026-12-10T03:22:45Z</div></td>
+              <td>DC-CORP-01<div class="subtext">IPs: 10.10.99.44</div></td>
+              <td>adm_backup</td>
+              <td><span class="mitre-chip">T1078.002</span><div class="subtext">NIST 800-53 AC-2(7), NIST 800-53 AU-6, CIS 6.8</div></td>
+              <td>Confirm whether an approved maintenance window was active; if unscheduled, contact the account owner and review subsequent host activity.</td>
+            </tr>
+            
+            <tr data-sev="Medium" data-search="alt-011 det-007 account lockout detected medium dc-corp-01 dc-corp-01$ rkim 192.0.2.88 t1110 nist 800-53 ac-7 cis 8.5 account lockout detected on dc-corp-01 (user=dc-corp-01$): a user account was locked out due to repeated invalid logon attempts.">
+              <td><code>ALT-011</code><div class="subtext">DET-007</div></td>
+              <td><span class="badge badge-medium">Medium</span><div class="subtext">1 event(s)</div></td>
+              <td><strong>Account Lockout Detected</strong><div class="subtext">Account Lockout Detected on DC-CORP-01 (user=DC-CORP-01$): A user account was locked out due to repeated invalid logon attempts.</div></td>
+              <td><code>2026-12-10T09:33:10Z</code><div class="subtext">to 2026-12-10T09:33:10Z</div></td>
+              <td>DC-CORP-01<div class="subtext">IPs: 192.0.2.88</div></td>
+              <td>DC-CORP-01$, rkim</td>
+              <td><span class="mitre-chip">T1110</span><div class="subtext">NIST 800-53 AC-7, CIS 8.5</div></td>
+              <td>Correlate lockout source IP with failed logon telemetry to distinguish password spraying from misconfigured cached credentials.</td>
+            </tr>
+            
+      </tbody>
+    </table>
+  </div>
+
+  <div id="tab-events" class="table-wrap hidden">
+    <table>
+      <thead>
+        <tr>
+          <th>UID</th>
+          <th>Timestamp (UTC)</th>
+          <th>Source / Host</th>
+          <th>Event / Action</th>
+          <th>Outcome</th>
+          <th>User</th>
+          <th>Source IP</th>
+          <th>Command / Message</th>
+        </tr>
+      </thead>
+      <tbody id="eventsBody">
+        
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0025 2026-12-10t02:14:33z syslog srv-db-01 ssh_auth_ok authentication ssh_login success root root 198.51.100.99  accepted password for root from 198.51.100.99 port 49812 ssh2">
+              <td><code>SYS-0025</code></td>
+              <td><code>2026-12-10T02:14:33Z</code></td>
+              <td>syslog<div class="subtext">srv-db-01</div></td>
+              <td><code>SSH_AUTH_OK</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>root<div class="subtext">Target: root</div></td>
+              <td><code>198.51.100.99</code></td>
+              <td>Accepted password for root from 198.51.100.99 port 49812 ssh2</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="privilege" data-search="win-0011 2026-12-10t03:22:45z windows_security dc-corp-01 4672 privilege privileged_logon success adm_backup adm_backup 10.10.99.44  special privileges assigned to new rdp logon outside approved maintenance window.">
+              <td><code>WIN-0011</code></td>
+              <td><code>2026-12-10T03:22:45Z</code></td>
+              <td>windows_security<div class="subtext">DC-CORP-01</div></td>
+              <td><code>4672</code><div class="subtext">privilege / privileged_logon</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>adm_backup<div class="subtext">Target: adm_backup</div></td>
+              <td><code>10.10.99.44</code></td>
+              <td>Special privileges assigned to new RDP logon outside approved maintenance window.</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="account_management" data-search="win-0012 2026-12-10t03:24:12z windows_security dc-corp-01 4728 account_management privileged_group_add success adm_backup svc_helpdesk 10.10.99.44  a member was added to a security-enabled global group: domain admins.">
+              <td><code>WIN-0012</code></td>
+              <td><code>2026-12-10T03:24:12Z</code></td>
+              <td>windows_security<div class="subtext">DC-CORP-01</div></td>
+              <td><code>4728</code><div class="subtext">account_management / privileged_group_add</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>adm_backup<div class="subtext">Target: svc_helpdesk</div></td>
+              <td><code>10.10.99.44</code></td>
+              <td>A member was added to a security-enabled global group: Domain Admins.</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="audit_defense" data-search="win-0013 2026-12-10t03:26:50z windows_security dc-corp-01 1102 audit_defense audit_log_cleared success adm_backup adm_backup 10.10.99.44  the audit log was cleared.">
+              <td><code>WIN-0013</code></td>
+              <td><code>2026-12-10T03:26:50Z</code></td>
+              <td>windows_security<div class="subtext">DC-CORP-01</div></td>
+              <td><code>1102</code><div class="subtext">audit_defense / audit_log_cleared</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>adm_backup<div class="subtext">Target: adm_backup</div></td>
+              <td><code>10.10.99.44</code></td>
+              <td>The audit log was cleared.</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="authentication" data-search="win-0001 2026-12-10t08:01:15z windows_security dc-corp-01 4624 authentication windows_logon success jsmith jsmith 10.10.20.15  an account was successfully logged on (kerberos network logon).">
+              <td><code>WIN-0001</code></td>
+              <td><code>2026-12-10T08:01:15Z</code></td>
+              <td>windows_security<div class="subtext">DC-CORP-01</div></td>
+              <td><code>4624</code><div class="subtext">authentication / windows_logon</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>jsmith<div class="subtext">Target: jsmith</div></td>
+              <td><code>10.10.20.15</code></td>
+              <td>An account was successfully logged on (Kerberos network logon).</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0001 2026-12-10t08:05:11z syslog srv-web-01 ssh_auth_ok authentication ssh_login success jsmith jsmith 10.10.20.15  accepted publickey for jsmith from 10.10.20.15 port 51234 ssh2">
+              <td><code>SYS-0001</code></td>
+              <td><code>2026-12-10T08:05:11Z</code></td>
+              <td>syslog<div class="subtext">srv-web-01</div></td>
+              <td><code>SSH_AUTH_OK</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>jsmith<div class="subtext">Target: jsmith</div></td>
+              <td><code>10.10.20.15</code></td>
+              <td>Accepted publickey for jsmith from 10.10.20.15 port 51234 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="privilege" data-search="sys-0002 2026-12-10t08:12:44z syslog srv-app-02 sudo_cmd privilege sudo_exec success jsmith root  /usr/bin/systemctl status nginx jsmith : tty=pts/0 ; pwd=/home/jsmith ; user=root ; command=/usr/bin/systemctl status nginx">
+              <td><code>SYS-0002</code></td>
+              <td><code>2026-12-10T08:12:44Z</code></td>
+              <td>syslog<div class="subtext">srv-app-02</div></td>
+              <td><code>SUDO_CMD</code><div class="subtext">privilege / sudo_exec</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>jsmith<div class="subtext">Target: root</div></td>
+              <td><code>—</code></td>
+              <td>/usr/bin/systemctl status nginx</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="authentication" data-search="win-0002 2026-12-10t08:15:02z windows_security dc-corp-01 4624 authentication windows_logon success alopez alopez 10.10.20.18  an account was successfully logged on (interactive workstation logon).">
+              <td><code>WIN-0002</code></td>
+              <td><code>2026-12-10T08:15:02Z</code></td>
+              <td>windows_security<div class="subtext">DC-CORP-01</div></td>
+              <td><code>4624</code><div class="subtext">authentication / windows_logon</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>alopez<div class="subtext">Target: alopez</div></td>
+              <td><code>10.10.20.18</code></td>
+              <td>An account was successfully logged on (Interactive workstation logon).</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0003 2026-12-10t08:45:03z syslog srv-db-01 ssh_auth_ok authentication ssh_login success dpatel dpatel 10.10.20.22  accepted publickey for dpatel from 10.10.20.22 port 54012 ssh2">
+              <td><code>SYS-0003</code></td>
+              <td><code>2026-12-10T08:45:03Z</code></td>
+              <td>syslog<div class="subtext">srv-db-01</div></td>
+              <td><code>SSH_AUTH_OK</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>dpatel<div class="subtext">Target: dpatel</div></td>
+              <td><code>10.10.20.22</code></td>
+              <td>Accepted publickey for dpatel from 10.10.20.22 port 54012 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0004 2026-12-10t09:10:02z syslog srv-bastion-01 ssh_auth_fail authentication ssh_login failure admin admin 198.51.100.42  failed password for invalid user admin from 198.51.100.42 port 44101 ssh2">
+              <td><code>SYS-0004</code></td>
+              <td><code>2026-12-10T09:10:02Z</code></td>
+              <td>syslog<div class="subtext">srv-bastion-01</div></td>
+              <td><code>SSH_AUTH_FAIL</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>admin<div class="subtext">Target: admin</div></td>
+              <td><code>198.51.100.42</code></td>
+              <td>Failed password for invalid user admin from 198.51.100.42 port 44101 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0005 2026-12-10t09:10:19z syslog srv-bastion-01 ssh_auth_fail authentication ssh_login failure root root 198.51.100.42  failed password for invalid user root from 198.51.100.42 port 44105 ssh2">
+              <td><code>SYS-0005</code></td>
+              <td><code>2026-12-10T09:10:19Z</code></td>
+              <td>syslog<div class="subtext">srv-bastion-01</div></td>
+              <td><code>SSH_AUTH_FAIL</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>root<div class="subtext">Target: root</div></td>
+              <td><code>198.51.100.42</code></td>
+              <td>Failed password for invalid user root from 198.51.100.42 port 44105 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0006 2026-12-10t09:10:33z syslog srv-bastion-01 ssh_auth_fail authentication ssh_login failure ubuntu ubuntu 198.51.100.42  failed password for invalid user ubuntu from 198.51.100.42 port 44112 ssh2">
+              <td><code>SYS-0006</code></td>
+              <td><code>2026-12-10T09:10:33Z</code></td>
+              <td>syslog<div class="subtext">srv-bastion-01</div></td>
+              <td><code>SSH_AUTH_FAIL</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>ubuntu<div class="subtext">Target: ubuntu</div></td>
+              <td><code>198.51.100.42</code></td>
+              <td>Failed password for invalid user ubuntu from 198.51.100.42 port 44112 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0007 2026-12-10t09:10:48z syslog srv-bastion-01 ssh_auth_fail authentication ssh_login failure postgres postgres 198.51.100.42  failed password for invalid user postgres from 198.51.100.42 port 44120 ssh2">
+              <td><code>SYS-0007</code></td>
+              <td><code>2026-12-10T09:10:48Z</code></td>
+              <td>syslog<div class="subtext">srv-bastion-01</div></td>
+              <td><code>SSH_AUTH_FAIL</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>postgres<div class="subtext">Target: postgres</div></td>
+              <td><code>198.51.100.42</code></td>
+              <td>Failed password for invalid user postgres from 198.51.100.42 port 44120 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0008 2026-12-10t09:11:05z syslog srv-bastion-01 ssh_auth_fail authentication ssh_login failure test test 198.51.100.42  failed password for invalid user test from 198.51.100.42 port 44129 ssh2">
+              <td><code>SYS-0008</code></td>
+              <td><code>2026-12-10T09:11:05Z</code></td>
+              <td>syslog<div class="subtext">srv-bastion-01</div></td>
+              <td><code>SSH_AUTH_FAIL</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>test<div class="subtext">Target: test</div></td>
+              <td><code>198.51.100.42</code></td>
+              <td>Failed password for invalid user test from 198.51.100.42 port 44129 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0009 2026-12-10t09:11:22z syslog srv-bastion-01 ssh_auth_fail authentication ssh_login failure oracle oracle 198.51.100.42  failed password for invalid user oracle from 198.51.100.42 port 44137 ssh2">
+              <td><code>SYS-0009</code></td>
+              <td><code>2026-12-10T09:11:22Z</code></td>
+              <td>syslog<div class="subtext">srv-bastion-01</div></td>
+              <td><code>SSH_AUTH_FAIL</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>oracle<div class="subtext">Target: oracle</div></td>
+              <td><code>198.51.100.42</code></td>
+              <td>Failed password for invalid user oracle from 198.51.100.42 port 44137 ssh2</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="authentication" data-search="win-0003 2026-12-10t09:30:05z windows_security dc-corp-01 4625 authentication windows_logon failure alopez alopez 192.0.2.88  an account failed to log on (bad password).">
+              <td><code>WIN-0003</code></td>
+              <td><code>2026-12-10T09:30:05Z</code></td>
+              <td>windows_security<div class="subtext">DC-CORP-01</div></td>
+              <td><code>4625</code><div class="subtext">authentication / windows_logon</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>alopez<div class="subtext">Target: alopez</div></td>
+              <td><code>192.0.2.88</code></td>
+              <td>An account failed to log on (Bad password).</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="authentication" data-search="win-0004 2026-12-10t09:30:42z windows_security dc-corp-01 4625 authentication windows_logon failure jsmith jsmith 192.0.2.88  an account failed to log on (bad password).">
+              <td><code>WIN-0004</code></td>
+              <td><code>2026-12-10T09:30:42Z</code></td>
+              <td>windows_security<div class="subtext">DC-CORP-01</div></td>
+              <td><code>4625</code><div class="subtext">authentication / windows_logon</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>jsmith<div class="subtext">Target: jsmith</div></td>
+              <td><code>192.0.2.88</code></td>
+              <td>An account failed to log on (Bad password).</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="authentication" data-search="win-0005 2026-12-10t09:31:18z windows_security dc-corp-01 4625 authentication windows_logon failure mchen mchen 192.0.2.88  an account failed to log on (bad password).">
+              <td><code>WIN-0005</code></td>
+              <td><code>2026-12-10T09:31:18Z</code></td>
+              <td>windows_security<div class="subtext">DC-CORP-01</div></td>
+              <td><code>4625</code><div class="subtext">authentication / windows_logon</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>mchen<div class="subtext">Target: mchen</div></td>
+              <td><code>192.0.2.88</code></td>
+              <td>An account failed to log on (Bad password).</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="authentication" data-search="win-0006 2026-12-10t09:32:01z windows_security dc-corp-01 4625 authentication windows_logon failure dpatel dpatel 192.0.2.88  an account failed to log on (bad password).">
+              <td><code>WIN-0006</code></td>
+              <td><code>2026-12-10T09:32:01Z</code></td>
+              <td>windows_security<div class="subtext">DC-CORP-01</div></td>
+              <td><code>4625</code><div class="subtext">authentication / windows_logon</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>dpatel<div class="subtext">Target: dpatel</div></td>
+              <td><code>192.0.2.88</code></td>
+              <td>An account failed to log on (Bad password).</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="authentication" data-search="win-0007 2026-12-10t09:32:39z windows_security dc-corp-01 4625 authentication windows_logon failure rkim rkim 192.0.2.88  an account failed to log on (bad password).">
+              <td><code>WIN-0007</code></td>
+              <td><code>2026-12-10T09:32:39Z</code></td>
+              <td>windows_security<div class="subtext">DC-CORP-01</div></td>
+              <td><code>4625</code><div class="subtext">authentication / windows_logon</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>rkim<div class="subtext">Target: rkim</div></td>
+              <td><code>192.0.2.88</code></td>
+              <td>An account failed to log on (Bad password).</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="authentication" data-search="win-0008 2026-12-10t09:33:10z windows_security dc-corp-01 4740 authentication account_lockout failure dc-corp-01$ rkim 192.0.2.88  a user account was locked out due to repeated invalid logon attempts.">
+              <td><code>WIN-0008</code></td>
+              <td><code>2026-12-10T09:33:10Z</code></td>
+              <td>windows_security<div class="subtext">DC-CORP-01</div></td>
+              <td><code>4740</code><div class="subtext">authentication / account_lockout</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>DC-CORP-01$<div class="subtext">Target: rkim</div></td>
+              <td><code>192.0.2.88</code></td>
+              <td>A user account was locked out due to repeated invalid logon attempts.</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0010 2026-12-10t10:15:40z syslog srv-app-02 ssh_auth_ok authentication ssh_login success mchen mchen 10.10.20.31  accepted publickey for mchen from 10.10.20.31 port 58210 ssh2">
+              <td><code>SYS-0010</code></td>
+              <td><code>2026-12-10T10:15:40Z</code></td>
+              <td>syslog<div class="subtext">srv-app-02</div></td>
+              <td><code>SSH_AUTH_OK</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>mchen<div class="subtext">Target: mchen</div></td>
+              <td><code>10.10.20.31</code></td>
+              <td>Accepted publickey for mchen from 10.10.20.31 port 58210 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="privilege" data-search="sys-0011 2026-12-10t10:16:08z syslog srv-app-02 sudo_cmd privilege sudo_exec success mchen root  /usr/bin/journalctl -u app.service mchen : tty=pts/1 ; pwd=/opt/app ; user=root ; command=/usr/bin/journalctl -u app.service">
+              <td><code>SYS-0011</code></td>
+              <td><code>2026-12-10T10:16:08Z</code></td>
+              <td>syslog<div class="subtext">srv-app-02</div></td>
+              <td><code>SUDO_CMD</code><div class="subtext">privilege / sudo_exec</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>mchen<div class="subtext">Target: root</div></td>
+              <td><code>—</code></td>
+              <td>/usr/bin/journalctl -u app.service</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="authentication" data-search="win-0009 2026-12-10t10:20:14z windows_security ws-fin-04 4624 authentication windows_logon success mchen mchen 10.10.20.31  an account was successfully logged on.">
+              <td><code>WIN-0009</code></td>
+              <td><code>2026-12-10T10:20:14Z</code></td>
+              <td>windows_security<div class="subtext">WS-FIN-04</div></td>
+              <td><code>4624</code><div class="subtext">authentication / windows_logon</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>mchen<div class="subtext">Target: mchen</div></td>
+              <td><code>10.10.20.31</code></td>
+              <td>An account was successfully logged on.</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0012 2026-12-10t11:02:11z syslog srv-bastion-01 ssh_auth_fail authentication ssh_login failure svc_deploy svc_deploy 203.0.113.77  failed password for svc_deploy from 203.0.113.77 port 39201 ssh2">
+              <td><code>SYS-0012</code></td>
+              <td><code>2026-12-10T11:02:11Z</code></td>
+              <td>syslog<div class="subtext">srv-bastion-01</div></td>
+              <td><code>SSH_AUTH_FAIL</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>svc_deploy<div class="subtext">Target: svc_deploy</div></td>
+              <td><code>203.0.113.77</code></td>
+              <td>Failed password for svc_deploy from 203.0.113.77 port 39201 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0013 2026-12-10t11:02:27z syslog srv-bastion-01 ssh_auth_fail authentication ssh_login failure svc_deploy svc_deploy 203.0.113.77  failed password for svc_deploy from 203.0.113.77 port 39208 ssh2">
+              <td><code>SYS-0013</code></td>
+              <td><code>2026-12-10T11:02:27Z</code></td>
+              <td>syslog<div class="subtext">srv-bastion-01</div></td>
+              <td><code>SSH_AUTH_FAIL</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>svc_deploy<div class="subtext">Target: svc_deploy</div></td>
+              <td><code>203.0.113.77</code></td>
+              <td>Failed password for svc_deploy from 203.0.113.77 port 39208 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0014 2026-12-10t11:02:44z syslog srv-bastion-01 ssh_auth_fail authentication ssh_login failure svc_deploy svc_deploy 203.0.113.77  failed password for svc_deploy from 203.0.113.77 port 39215 ssh2">
+              <td><code>SYS-0014</code></td>
+              <td><code>2026-12-10T11:02:44Z</code></td>
+              <td>syslog<div class="subtext">srv-bastion-01</div></td>
+              <td><code>SSH_AUTH_FAIL</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>svc_deploy<div class="subtext">Target: svc_deploy</div></td>
+              <td><code>203.0.113.77</code></td>
+              <td>Failed password for svc_deploy from 203.0.113.77 port 39215 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0015 2026-12-10t11:03:02z syslog srv-bastion-01 ssh_auth_fail authentication ssh_login failure svc_deploy svc_deploy 203.0.113.77  failed password for svc_deploy from 203.0.113.77 port 39224 ssh2">
+              <td><code>SYS-0015</code></td>
+              <td><code>2026-12-10T11:03:02Z</code></td>
+              <td>syslog<div class="subtext">srv-bastion-01</div></td>
+              <td><code>SSH_AUTH_FAIL</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>svc_deploy<div class="subtext">Target: svc_deploy</div></td>
+              <td><code>203.0.113.77</code></td>
+              <td>Failed password for svc_deploy from 203.0.113.77 port 39224 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0016 2026-12-10t11:03:18z syslog srv-bastion-01 ssh_auth_ok authentication ssh_login success svc_deploy svc_deploy 203.0.113.77  accepted password for svc_deploy from 203.0.113.77 port 39231 ssh2">
+              <td><code>SYS-0016</code></td>
+              <td><code>2026-12-10T11:03:18Z</code></td>
+              <td>syslog<div class="subtext">srv-bastion-01</div></td>
+              <td><code>SSH_AUTH_OK</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>svc_deploy<div class="subtext">Target: svc_deploy</div></td>
+              <td><code>203.0.113.77</code></td>
+              <td>Accepted password for svc_deploy from 203.0.113.77 port 39231 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="privilege" data-search="sys-0017 2026-12-10t11:04:05z syslog srv-bastion-01 sudo_cmd privilege sudo_exec success svc_deploy root  /bin/cat /etc/shadow svc_deploy : tty=pts/2 ; pwd=/home/svc_deploy ; user=root ; command=/bin/cat /etc/shadow">
+              <td><code>SYS-0017</code></td>
+              <td><code>2026-12-10T11:04:05Z</code></td>
+              <td>syslog<div class="subtext">srv-bastion-01</div></td>
+              <td><code>SUDO_CMD</code><div class="subtext">privilege / sudo_exec</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>svc_deploy<div class="subtext">Target: root</div></td>
+              <td><code>—</code></td>
+              <td>/bin/cat /etc/shadow</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="account_management" data-search="sys-0018 2026-12-10t11:04:41z syslog srv-bastion-01 usermod_grp account_management privileged_group_add success root svc_deploy   add &#x27;svc_deploy&#x27; to group &#x27;sudo&#x27;">
+              <td><code>SYS-0018</code></td>
+              <td><code>2026-12-10T11:04:41Z</code></td>
+              <td>syslog<div class="subtext">srv-bastion-01</div></td>
+              <td><code>USERMOD_GRP</code><div class="subtext">account_management / privileged_group_add</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>root<div class="subtext">Target: svc_deploy</div></td>
+              <td><code>—</code></td>
+              <td>add &#x27;svc_deploy&#x27; to group &#x27;sudo&#x27;</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="privilege" data-search="win-0010 2026-12-10t11:45:00z windows_security dc-corp-01 4672 privilege privileged_logon success adm_kwhite adm_kwhite 10.10.10.5  special privileges assigned to new logon during standard business hours.">
+              <td><code>WIN-0010</code></td>
+              <td><code>2026-12-10T11:45:00Z</code></td>
+              <td>windows_security<div class="subtext">DC-CORP-01</div></td>
+              <td><code>4672</code><div class="subtext">privilege / privileged_logon</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>adm_kwhite<div class="subtext">Target: adm_kwhite</div></td>
+              <td><code>10.10.10.5</code></td>
+              <td>Special privileges assigned to new logon during standard business hours.</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0019 2026-12-10t12:30:00z syslog srv-web-01 ssh_auth_ok authentication ssh_login success alopez alopez 10.10.20.18  accepted publickey for alopez from 10.10.20.18 port 60111 ssh2">
+              <td><code>SYS-0019</code></td>
+              <td><code>2026-12-10T12:30:00Z</code></td>
+              <td>syslog<div class="subtext">srv-web-01</div></td>
+              <td><code>SSH_AUTH_OK</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>alopez<div class="subtext">Target: alopez</div></td>
+              <td><code>10.10.20.18</code></td>
+              <td>Accepted publickey for alopez from 10.10.20.18 port 60111 ssh2</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="authentication" data-search="win-0014 2026-12-10t13:10:00z windows_security dc-corp-01 4624 authentication windows_logon success dpatel dpatel 10.10.20.22  an account was successfully logged on.">
+              <td><code>WIN-0014</code></td>
+              <td><code>2026-12-10T13:10:00Z</code></td>
+              <td>windows_security<div class="subtext">DC-CORP-01</div></td>
+              <td><code>4624</code><div class="subtext">authentication / windows_logon</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>dpatel<div class="subtext">Target: dpatel</div></td>
+              <td><code>10.10.20.22</code></td>
+              <td>An account was successfully logged on.</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0020 2026-12-10t13:15:22z syslog srv-db-01 ssh_auth_fail authentication ssh_login failure dpatel dpatel 10.10.20.22  failed password for dpatel from 10.10.20.22 port 55210 ssh2">
+              <td><code>SYS-0020</code></td>
+              <td><code>2026-12-10T13:15:22Z</code></td>
+              <td>syslog<div class="subtext">srv-db-01</div></td>
+              <td><code>SSH_AUTH_FAIL</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-high">failure</span></td>
+              <td>dpatel<div class="subtext">Target: dpatel</div></td>
+              <td><code>10.10.20.22</code></td>
+              <td>Failed password for dpatel from 10.10.20.22 port 55210 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0021 2026-12-10t13:15:35z syslog srv-db-01 ssh_auth_ok authentication ssh_login success dpatel dpatel 10.10.20.22  accepted publickey for dpatel from 10.10.20.22 port 55214 ssh2">
+              <td><code>SYS-0021</code></td>
+              <td><code>2026-12-10T13:15:35Z</code></td>
+              <td>syslog<div class="subtext">srv-db-01</div></td>
+              <td><code>SSH_AUTH_OK</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>dpatel<div class="subtext">Target: dpatel</div></td>
+              <td><code>10.10.20.22</code></td>
+              <td>Accepted publickey for dpatel from 10.10.20.22 port 55214 ssh2</td>
+            </tr>
+            
+            <tr data-src="windows_security" data-cat="account_management" data-search="win-0015 2026-12-10t14:05:33z windows_security dc-corp-01 4720 account_management account_created success adm_kwhite jdoe_contractor 10.10.10.5  a user account was created via approved onboarding ticket.">
+              <td><code>WIN-0015</code></td>
+              <td><code>2026-12-10T14:05:33Z</code></td>
+              <td>windows_security<div class="subtext">DC-CORP-01</div></td>
+              <td><code>4720</code><div class="subtext">account_management / account_created</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>adm_kwhite<div class="subtext">Target: jdoe_contractor</div></td>
+              <td><code>10.10.10.5</code></td>
+              <td>A user account was created via approved onboarding ticket.</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="privilege" data-search="sys-0022 2026-12-10t14:40:12z syslog srv-app-02 sudo_cmd privilege sudo_exec success alopez root  /usr/bin/apt-get update alopez : tty=pts/0 ; pwd=/home/alopez ; user=root ; command=/usr/bin/apt-get update">
+              <td><code>SYS-0022</code></td>
+              <td><code>2026-12-10T14:40:12Z</code></td>
+              <td>syslog<div class="subtext">srv-app-02</div></td>
+              <td><code>SUDO_CMD</code><div class="subtext">privilege / sudo_exec</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>alopez<div class="subtext">Target: root</div></td>
+              <td><code>—</code></td>
+              <td>/usr/bin/apt-get update</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0023 2026-12-10t15:20:09z syslog srv-web-01 ssh_auth_ok authentication ssh_login success jsmith jsmith 10.10.20.15  accepted publickey for jsmith from 10.10.20.15 port 51902 ssh2">
+              <td><code>SYS-0023</code></td>
+              <td><code>2026-12-10T15:20:09Z</code></td>
+              <td>syslog<div class="subtext">srv-web-01</div></td>
+              <td><code>SSH_AUTH_OK</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>jsmith<div class="subtext">Target: jsmith</div></td>
+              <td><code>10.10.20.15</code></td>
+              <td>Accepted publickey for jsmith from 10.10.20.15 port 51902 ssh2</td>
+            </tr>
+            
+            <tr data-src="syslog" data-cat="authentication" data-search="sys-0024 2026-12-10t16:05:18z syslog srv-app-02 ssh_auth_ok authentication ssh_login success mchen mchen 10.10.20.31  accepted publickey for mchen from 10.10.20.31 port 58901 ssh2">
+              <td><code>SYS-0024</code></td>
+              <td><code>2026-12-10T16:05:18Z</code></td>
+              <td>syslog<div class="subtext">srv-app-02</div></td>
+              <td><code>SSH_AUTH_OK</code><div class="subtext">authentication / ssh_login</div></td>
+              <td><span class="badge badge-low">success</span></td>
+              <td>mchen<div class="subtext">Target: mchen</div></td>
+              <td><code>10.10.20.31</code></td>
+              <td>Accepted publickey for mchen from 10.10.20.31 port 58901 ssh2</td>
+            </tr>
+            
+      </tbody>
+    </table>
+  </div>
+
+  <footer>Generated by SIEM-Log-Telemetry-Pipeline &middot; 100% synthetic RFC 5737 / RFC 1918 lab telemetry</footer>
+</div>
+
+<script>
+  function switchTab(tabName, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-alerts').classList.toggle('hidden', tabName !== 'alerts');
+    document.getElementById('tab-events').classList.toggle('hidden', tabName !== 'events');
+    document.getElementById('sevFilter').style.display = tabName === 'alerts' ? '' : 'none';
+    document.getElementById('srcFilter').style.display = tabName === 'events' ? '' : 'none';
+    applyFilters();
+  }
+
+  function applyFilters() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const sev = document.getElementById('sevFilter').value;
+    const src = document.getElementById('srcFilter').value;
+
+    document.querySelectorAll('#alertsBody tr').forEach(row => {
+      const ok = (!q || row.dataset.search.includes(q)) && (!sev || row.dataset.sev === sev);
+      row.style.display = ok ? '' : 'none';
+    });
+
+    document.querySelectorAll('#eventsBody tr').forEach(row => {
+      const ok = (!q || row.dataset.search.includes(q)) && (!src || row.dataset.src === src);
+      row.style.display = ok ? '' : 'none';
+    });
+  }
+</script>
+</body>
+</html>

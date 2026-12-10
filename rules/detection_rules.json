@@ -1,0 +1,127 @@
+[
+  {
+    "rule_id": "DET-001",
+    "name": "SSH Brute-Force Attempt",
+    "description": "Detects repeated failed SSH authentication attempts from a single source IP within a short time window.",
+    "rule_type": "threshold",
+    "severity": "High",
+    "mitre_attack": ["T1110.001"],
+    "framework_refs": ["NIST 800-53 AC-7", "NIST 800-53 SI-4", "CIS 8.11"],
+    "filters": {
+      "source_type": "syslog",
+      "action": "ssh_login",
+      "outcome": "failure"
+    },
+    "group_by": ["src_ip"],
+    "threshold": 5,
+    "window_minutes": 5,
+    "recommended_action": "Block offending source IP at perimeter firewall, verify no successful logins occurred from this IP, and confirm SSH password authentication is disabled."
+  },
+  {
+    "rule_id": "DET-002",
+    "name": "Password Spraying Campaign",
+    "description": "Detects authentication failures across multiple distinct user accounts from a single source IP within 10 minutes.",
+    "rule_type": "threshold",
+    "severity": "Critical",
+    "mitre_attack": ["T1110.003"],
+    "framework_refs": ["NIST 800-53 AC-7", "NIST 800-53 IA-2", "CIS 8.11"],
+    "filters": {
+      "category": "authentication",
+      "outcome": "failure"
+    },
+    "group_by": ["src_ip"],
+    "distinct_field": "user",
+    "threshold": 4,
+    "window_minutes": 10,
+    "recommended_action": "Block source IP, check targeted accounts for subsequent successful logons or lockouts, and enforce MFA/conditional access policies."
+  },
+  {
+    "rule_id": "DET-003",
+    "name": "Brute-Force Followed by Successful Logon",
+    "description": "Correlates multiple authentication failures followed by a successful login from the same source IP and user within 10 minutes.",
+    "rule_type": "sequence",
+    "severity": "Critical",
+    "mitre_attack": ["T1110", "T1078"],
+    "framework_refs": ["NIST 800-53 SI-4", "NIST 800-53 IR-4", "CIS 8.11"],
+    "filters": {
+      "category": "authentication"
+    },
+    "group_by": ["src_ip", "user"],
+    "min_failures": 3,
+    "window_minutes": 10,
+    "recommended_action": "Treat account as compromised: revoke active sessions immediately, reset credentials, inspect post-login commands, and isolate affected host."
+  },
+  {
+    "rule_id": "DET-004",
+    "name": "Windows Security Audit Log Cleared",
+    "description": "Detects Windows Event ID 1102 indicating that the Security Audit Log was cleared (potential defense evasion).",
+    "rule_type": "match",
+    "severity": "Critical",
+    "mitre_attack": ["T1070.001"],
+    "framework_refs": ["NIST 800-53 AU-9", "NIST 800-53 SI-4", "CIS 8.2"],
+    "filters": {
+      "source_type": "windows_security",
+      "event_id": "1102"
+    },
+    "recommended_action": "Initiate Sev-1 incident response immediately: preserve upstream SIEM copies, investigate the acting account, and audit recent privilege changes."
+  },
+  {
+    "rule_id": "DET-005",
+    "name": "Privileged Group Membership Escalation",
+    "description": "Detects additions to privileged security groups (Domain Admins / sudoers) across Windows and Linux hosts.",
+    "rule_type": "match",
+    "severity": "High",
+    "mitre_attack": ["T1098"],
+    "framework_refs": ["NIST 800-53 AC-2", "NIST 800-53 AC-6", "CIS 5.4"],
+    "filters": {
+      "action": "privileged_group_add"
+    },
+    "recommended_action": "Verify change ticket authorization for the group addition; if unauthorized, remove the user immediately and audit both actor and target accounts."
+  },
+  {
+    "rule_id": "DET-006",
+    "name": "Suspicious Privileged Command Execution",
+    "description": "Detects high-risk sudo commands targeting credential files, reverse shells, or dangerous permission changes.",
+    "rule_type": "match",
+    "severity": "High",
+    "mitre_attack": ["T1548.003", "T1003.008"],
+    "framework_refs": ["NIST 800-53 AC-6", "NIST 800-53 AU-6", "CIS 5.4"],
+    "filters": {
+      "source_type": "syslog",
+      "action": "sudo_exec"
+    },
+    "command_regex": "(/etc/shadow|chmod\\s+777|nc\\s+-e|curl.+\\|\\s*(ba)?sh|visudo)",
+    "recommended_action": "Review full session telemetry for the executing user, verify whether credential files were exfiltrated, and rotate exposed credentials."
+  },
+  {
+    "rule_id": "DET-007",
+    "name": "Account Lockout Detected",
+    "description": "Detects Windows Event ID 4740 indicating an Active Directory user account lockout.",
+    "rule_type": "match",
+    "severity": "Medium",
+    "mitre_attack": ["T1110"],
+    "framework_refs": ["NIST 800-53 AC-7", "CIS 8.5"],
+    "filters": {
+      "source_type": "windows_security",
+      "event_id": "4740"
+    },
+    "recommended_action": "Correlate lockout source IP with failed logon telemetry to distinguish password spraying from misconfigured cached credentials."
+  },
+  {
+    "rule_id": "DET-008",
+    "name": "Off-Hours Privileged Logon",
+    "description": "Detects privileged interactive/RDP or root SSH logons occurring outside standard business hours (06:00-20:00 UTC).",
+    "rule_type": "off_hours",
+    "severity": "Medium",
+    "mitre_attack": ["T1078.002"],
+    "framework_refs": ["NIST 800-53 AC-2(7)", "NIST 800-53 AU-6", "CIS 6.8"],
+    "filters": {
+      "outcome": "success"
+    },
+    "privileged_actions": ["privileged_logon", "ssh_login"],
+    "privileged_users": ["root", "administrator", "adm_backup", "adm_kwhite"],
+    "business_hours_start_utc": 6,
+    "business_hours_end_utc": 20,
+    "recommended_action": "Confirm whether an approved maintenance window was active; if unscheduled, contact the account owner and review subsequent host activity."
+  }
+]

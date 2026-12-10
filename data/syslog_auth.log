@@ -1,0 +1,26 @@
+Dec 10 08:05:11 srv-web-01 sshd[4102]: Accepted publickey for jsmith from 10.10.20.15 port 51234 ssh2
+Dec 10 08:12:44 srv-app-02 sudo:   jsmith : TTY=pts/0 ; PWD=/home/jsmith ; USER=root ; COMMAND=/usr/bin/systemctl status nginx
+Dec 10 08:45:03 srv-db-01 sshd[4218]: Accepted publickey for dpatel from 10.10.20.22 port 54012 ssh2
+Dec 10 09:10:02 srv-bastion-01 sshd[5011]: Failed password for invalid user admin from 198.51.100.42 port 44101 ssh2
+Dec 10 09:10:19 srv-bastion-01 sshd[5014]: Failed password for invalid user root from 198.51.100.42 port 44105 ssh2
+Dec 10 09:10:33 srv-bastion-01 sshd[5019]: Failed password for invalid user ubuntu from 198.51.100.42 port 44112 ssh2
+Dec 10 09:10:48 srv-bastion-01 sshd[5023]: Failed password for invalid user postgres from 198.51.100.42 port 44120 ssh2
+Dec 10 09:11:05 srv-bastion-01 sshd[5028]: Failed password for invalid user test from 198.51.100.42 port 44129 ssh2
+Dec 10 09:11:22 srv-bastion-01 sshd[5033]: Failed password for invalid user oracle from 198.51.100.42 port 44137 ssh2
+Dec 10 10:15:40 srv-app-02 sshd[5310]: Accepted publickey for mchen from 10.10.20.31 port 58210 ssh2
+Dec 10 10:16:08 srv-app-02 sudo:    mchen : TTY=pts/1 ; PWD=/opt/app ; USER=root ; COMMAND=/usr/bin/journalctl -u app.service
+Dec 10 11:02:11 srv-bastion-01 sshd[6101]: Failed password for svc_deploy from 203.0.113.77 port 39201 ssh2
+Dec 10 11:02:27 srv-bastion-01 sshd[6105]: Failed password for svc_deploy from 203.0.113.77 port 39208 ssh2
+Dec 10 11:02:44 srv-bastion-01 sshd[6109]: Failed password for svc_deploy from 203.0.113.77 port 39215 ssh2
+Dec 10 11:03:02 srv-bastion-01 sshd[6114]: Failed password for svc_deploy from 203.0.113.77 port 39224 ssh2
+Dec 10 11:03:18 srv-bastion-01 sshd[6119]: Accepted password for svc_deploy from 203.0.113.77 port 39231 ssh2
+Dec 10 11:04:05 srv-bastion-01 sudo: svc_deploy : TTY=pts/2 ; PWD=/home/svc_deploy ; USER=root ; COMMAND=/bin/cat /etc/shadow
+Dec 10 11:04:41 srv-bastion-01 usermod[6142]: add 'svc_deploy' to group 'sudo'
+Dec 10 12:30:00 srv-web-01 sshd[6420]: Accepted publickey for alopez from 10.10.20.18 port 60111 ssh2
+Dec 10 13:15:22 srv-db-01 sshd[6601]: Failed password for dpatel from 10.10.20.22 port 55210 ssh2
+Dec 10 13:15:35 srv-db-01 sshd[6604]: Accepted publickey for dpatel from 10.10.20.22 port 55214 ssh2
+Dec 10 14:40:12 srv-app-02 sudo:   alopez : TTY=pts/0 ; PWD=/home/alopez ; USER=root ; COMMAND=/usr/bin/apt-get update
+Dec 10 15:20:09 srv-web-01 sshd[7012]: Accepted publickey for jsmith from 10.10.20.15 port 51902 ssh2
+Dec 10 16:05:18 srv-app-02 sshd[7122]: Accepted publickey for mchen from 10.10.20.31 port 58901 ssh2
+<34>1 2026-12-10T02:14:33Z srv-db-01 sshd 3891 - - Accepted password for root from 198.51.100.99 port 49812 ssh2
+MALFORMED_SYSLOG_LINE_MISSING_TIMESTAMP_AND_HOST

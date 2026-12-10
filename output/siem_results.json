@@ -1,0 +1,432 @@
+{
+  "summary": {
+    "run_timestamp": "2026-12-10T16:30:00Z",
+    "total_raw_records": 41,
+    "total_parsed_events": 40,
+    "total_parse_errors": 1,
+    "ingestion_rate_pct": 97.6,
+    "rules_loaded": 8,
+    "total_alerts": 11,
+    "by_severity": {
+      "Critical": 4,
+      "High": 4,
+      "Medium": 3,
+      "Low": 0
+    },
+    "by_source": {
+      "syslog": 25,
+      "windows_security": 15
+    },
+    "by_category": {
+      "authentication": 30,
+      "privilege": 6,
+      "account_management": 3,
+      "audit_defense": 1
+    },
+    "mitre_techniques": [
+      "T1003.008",
+      "T1070.001",
+      "T1078",
+      "T1078.002",
+      "T1098",
+      "T1110",
+      "T1110.001",
+      "T1110.003",
+      "T1548.003"
+    ],
+    "ingestion_stats": [
+      {
+        "source_name": "syslog_auth.log",
+        "total_records": 26,
+        "parsed_records": 25,
+        "parse_errors": 1,
+        "ingestion_rate_pct": 96.2
+      },
+      {
+        "source_name": "windows_security_events.json",
+        "total_records": 15,
+        "parsed_records": 15,
+        "parse_errors": 0,
+        "ingestion_rate_pct": 100.0
+      }
+    ]
+  },
+  "alerts": [
+    {
+      "alert_id": "ALT-001",
+      "rule_id": "DET-004",
+      "rule_name": "Windows Security Audit Log Cleared",
+      "severity": "Critical",
+      "first_seen": "2026-12-10T03:26:50Z",
+      "last_seen": "2026-12-10T03:26:50Z",
+      "event_count": 1,
+      "hosts": [
+        "DC-CORP-01"
+      ],
+      "users": [
+        "adm_backup"
+      ],
+      "src_ips": [
+        "10.10.99.44"
+      ],
+      "mitre_attack": [
+        "T1070.001"
+      ],
+      "framework_refs": [
+        "NIST 800-53 AU-9",
+        "NIST 800-53 SI-4",
+        "CIS 8.2"
+      ],
+      "summary": "Windows Security Audit Log Cleared on DC-CORP-01 (user=adm_backup): The audit log was cleared.",
+      "evidence_event_uids": [
+        "WIN-0013"
+      ],
+      "recommended_action": "Initiate Sev-1 incident response immediately: preserve upstream SIEM copies, investigate the acting account, and audit recent privilege changes."
+    },
+    {
+      "alert_id": "ALT-002",
+      "rule_id": "DET-002",
+      "rule_name": "Password Spraying Campaign",
+      "severity": "Critical",
+      "first_seen": "2026-12-10T09:10:02Z",
+      "last_seen": "2026-12-10T09:11:22Z",
+      "event_count": 6,
+      "hosts": [
+        "srv-bastion-01"
+      ],
+      "users": [
+        "admin",
+        "root",
+        "ubuntu",
+        "postgres",
+        "test",
+        "oracle"
+      ],
+      "src_ips": [
+        "198.51.100.42"
+      ],
+      "mitre_attack": [
+        "T1110.003"
+      ],
+      "framework_refs": [
+        "NIST 800-53 AC-7",
+        "NIST 800-53 IA-2",
+        "CIS 8.11"
+      ],
+      "summary": "Password Spraying Campaign: 6 distinct user values observed within 10m for src_ip=198.51.100.42.",
+      "evidence_event_uids": [
+        "SYS-0004",
+        "SYS-0005",
+        "SYS-0006",
+        "SYS-0007",
+        "SYS-0008",
+        "SYS-0009"
+      ],
+      "recommended_action": "Block source IP, check targeted accounts for subsequent successful logons or lockouts, and enforce MFA/conditional access policies."
+    },
+    {
+      "alert_id": "ALT-003",
+      "rule_id": "DET-002",
+      "rule_name": "Password Spraying Campaign",
+      "severity": "Critical",
+      "first_seen": "2026-12-10T09:30:05Z",
+      "last_seen": "2026-12-10T09:33:10Z",
+      "event_count": 6,
+      "hosts": [
+        "DC-CORP-01"
+      ],
+      "users": [
+        "alopez",
+        "jsmith",
+        "mchen",
+        "dpatel",
+        "rkim",
+        "DC-CORP-01$"
+      ],
+      "src_ips": [
+        "192.0.2.88"
+      ],
+      "mitre_attack": [
+        "T1110.003"
+      ],
+      "framework_refs": [
+        "NIST 800-53 AC-7",
+        "NIST 800-53 IA-2",
+        "CIS 8.11"
+      ],
+      "summary": "Password Spraying Campaign: 6 distinct user values observed within 10m for src_ip=192.0.2.88.",
+      "evidence_event_uids": [
+        "WIN-0003",
+        "WIN-0004",
+        "WIN-0005",
+        "WIN-0006",
+        "WIN-0007",
+        "WIN-0008"
+      ],
+      "recommended_action": "Block source IP, check targeted accounts for subsequent successful logons or lockouts, and enforce MFA/conditional access policies."
+    },
+    {
+      "alert_id": "ALT-004",
+      "rule_id": "DET-003",
+      "rule_name": "Brute-Force Followed by Successful Logon",
+      "severity": "Critical",
+      "first_seen": "2026-12-10T11:02:11Z",
+      "last_seen": "2026-12-10T11:03:18Z",
+      "event_count": 5,
+      "hosts": [
+        "srv-bastion-01"
+      ],
+      "users": [
+        "svc_deploy"
+      ],
+      "src_ips": [
+        "203.0.113.77"
+      ],
+      "mitre_attack": [
+        "T1110",
+        "T1078"
+      ],
+      "framework_refs": [
+        "NIST 800-53 SI-4",
+        "NIST 800-53 IR-4",
+        "CIS 8.11"
+      ],
+      "summary": "4 failed authentication attempts followed by successful login for src_ip=203.0.113.77, user=svc_deploy within 10m.",
+      "evidence_event_uids": [
+        "SYS-0012",
+        "SYS-0013",
+        "SYS-0014",
+        "SYS-0015",
+        "SYS-0016"
+      ],
+      "recommended_action": "Treat account as compromised: revoke active sessions immediately, reset credentials, inspect post-login commands, and isolate affected host."
+    },
+    {
+      "alert_id": "ALT-005",
+      "rule_id": "DET-005",
+      "rule_name": "Privileged Group Membership Escalation",
+      "severity": "High",
+      "first_seen": "2026-12-10T03:24:12Z",
+      "last_seen": "2026-12-10T03:24:12Z",
+      "event_count": 1,
+      "hosts": [
+        "DC-CORP-01"
+      ],
+      "users": [
+        "adm_backup",
+        "svc_helpdesk"
+      ],
+      "src_ips": [
+        "10.10.99.44"
+      ],
+      "mitre_attack": [
+        "T1098"
+      ],
+      "framework_refs": [
+        "NIST 800-53 AC-2",
+        "NIST 800-53 AC-6",
+        "CIS 5.4"
+      ],
+      "summary": "Privileged Group Membership Escalation on DC-CORP-01 (user=adm_backup): A member was added to a security-enabled global group: Domain Admins.",
+      "evidence_event_uids": [
+        "WIN-0012"
+      ],
+      "recommended_action": "Verify change ticket authorization for the group addition; if unauthorized, remove the user immediately and audit both actor and target accounts."
+    },
+    {
+      "alert_id": "ALT-006",
+      "rule_id": "DET-001",
+      "rule_name": "SSH Brute-Force Attempt",
+      "severity": "High",
+      "first_seen": "2026-12-10T09:10:02Z",
+      "last_seen": "2026-12-10T09:11:22Z",
+      "event_count": 6,
+      "hosts": [
+        "srv-bastion-01"
+      ],
+      "users": [
+        "admin",
+        "root",
+        "ubuntu",
+        "postgres",
+        "test",
+        "oracle"
+      ],
+      "src_ips": [
+        "198.51.100.42"
+      ],
+      "mitre_attack": [
+        "T1110.001"
+      ],
+      "framework_refs": [
+        "NIST 800-53 AC-7",
+        "NIST 800-53 SI-4",
+        "CIS 8.11"
+      ],
+      "summary": "SSH Brute-Force Attempt: 6 events observed within 5m for src_ip=198.51.100.42.",
+      "evidence_event_uids": [
+        "SYS-0004",
+        "SYS-0005",
+        "SYS-0006",
+        "SYS-0007",
+        "SYS-0008",
+        "SYS-0009"
+      ],
+      "recommended_action": "Block offending source IP at perimeter firewall, verify no successful logins occurred from this IP, and confirm SSH password authentication is disabled."
+    },
+    {
+      "alert_id": "ALT-007",
+      "rule_id": "DET-006",
+      "rule_name": "Suspicious Privileged Command Execution",
+      "severity": "High",
+      "first_seen": "2026-12-10T11:04:05Z",
+      "last_seen": "2026-12-10T11:04:05Z",
+      "event_count": 1,
+      "hosts": [
+        "srv-bastion-01"
+      ],
+      "users": [
+        "svc_deploy",
+        "root"
+      ],
+      "src_ips": [],
+      "mitre_attack": [
+        "T1548.003",
+        "T1003.008"
+      ],
+      "framework_refs": [
+        "NIST 800-53 AC-6",
+        "NIST 800-53 AU-6",
+        "CIS 5.4"
+      ],
+      "summary": "Suspicious Privileged Command Execution on srv-bastion-01 (user=svc_deploy): /bin/cat /etc/shadow",
+      "evidence_event_uids": [
+        "SYS-0017"
+      ],
+      "recommended_action": "Review full session telemetry for the executing user, verify whether credential files were exfiltrated, and rotate exposed credentials."
+    },
+    {
+      "alert_id": "ALT-008",
+      "rule_id": "DET-005",
+      "rule_name": "Privileged Group Membership Escalation",
+      "severity": "High",
+      "first_seen": "2026-12-10T11:04:41Z",
+      "last_seen": "2026-12-10T11:04:41Z",
+      "event_count": 1,
+      "hosts": [
+        "srv-bastion-01"
+      ],
+      "users": [
+        "root",
+        "svc_deploy"
+      ],
+      "src_ips": [],
+      "mitre_attack": [
+        "T1098"
+      ],
+      "framework_refs": [
+        "NIST 800-53 AC-2",
+        "NIST 800-53 AC-6",
+        "CIS 5.4"
+      ],
+      "summary": "Privileged Group Membership Escalation on srv-bastion-01 (user=root): add 'svc_deploy' to group 'sudo'",
+      "evidence_event_uids": [
+        "SYS-0018"
+      ],
+      "recommended_action": "Verify change ticket authorization for the group addition; if unauthorized, remove the user immediately and audit both actor and target accounts."
+    },
+    {
+      "alert_id": "ALT-009",
+      "rule_id": "DET-008",
+      "rule_name": "Off-Hours Privileged Logon",
+      "severity": "Medium",
+      "first_seen": "2026-12-10T02:14:33Z",
+      "last_seen": "2026-12-10T02:14:33Z",
+      "event_count": 1,
+      "hosts": [
+        "srv-db-01"
+      ],
+      "users": [
+        "root"
+      ],
+      "src_ips": [
+        "198.51.100.99"
+      ],
+      "mitre_attack": [
+        "T1078.002"
+      ],
+      "framework_refs": [
+        "NIST 800-53 AC-2(7)",
+        "NIST 800-53 AU-6",
+        "CIS 6.8"
+      ],
+      "summary": "Off-hours privileged logon at 02:14 UTC on srv-db-01 by root from 198.51.100.99 (policy window 06:00-20:00 UTC).",
+      "evidence_event_uids": [
+        "SYS-0025"
+      ],
+      "recommended_action": "Confirm whether an approved maintenance window was active; if unscheduled, contact the account owner and review subsequent host activity."
+    },
+    {
+      "alert_id": "ALT-010",
+      "rule_id": "DET-008",
+      "rule_name": "Off-Hours Privileged Logon",
+      "severity": "Medium",
+      "first_seen": "2026-12-10T03:22:45Z",
+      "last_seen": "2026-12-10T03:22:45Z",
+      "event_count": 1,
+      "hosts": [
+        "DC-CORP-01"
+      ],
+      "users": [
+        "adm_backup"
+      ],
+      "src_ips": [
+        "10.10.99.44"
+      ],
+      "mitre_attack": [
+        "T1078.002"
+      ],
+      "framework_refs": [
+        "NIST 800-53 AC-2(7)",
+        "NIST 800-53 AU-6",
+        "CIS 6.8"
+      ],
+      "summary": "Off-hours privileged logon at 03:22 UTC on DC-CORP-01 by adm_backup from 10.10.99.44 (policy window 06:00-20:00 UTC).",
+      "evidence_event_uids": [
+        "WIN-0011"
+      ],
+      "recommended_action": "Confirm whether an approved maintenance window was active; if unscheduled, contact the account owner and review subsequent host activity."
+    },
+    {
+      "alert_id": "ALT-011",
+      "rule_id": "DET-007",
+      "rule_name": "Account Lockout Detected",
+      "severity": "Medium",
+      "first_seen": "2026-12-10T09:33:10Z",
+      "last_seen": "2026-12-10T09:33:10Z",
+      "event_count": 1,
+      "hosts": [
+        "DC-CORP-01"
+      ],
+      "users": [
+        "DC-CORP-01$",
+        "rkim"
+      ],
+      "src_ips": [
+        "192.0.2.88"
+      ],
+      "mitre_attack": [
+        "T1110"
+      ],
+      "framework_refs": [
+        "NIST 800-53 AC-7",
+        "CIS 8.5"
+      ],
+      "summary": "Account Lockout Detected on DC-CORP-01 (user=DC-CORP-01$): A user account was locked out due to repeated invalid logon attempts.",
+      "evidence_event_uids": [
+        "WIN-0008"
+      ],
+      "recommended_action": "Correlate lockout source IP with failed logon telemetry to distinguish password spraying from misconfigured cached credentials."
+    }
+  ]
+}

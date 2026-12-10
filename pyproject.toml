@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "siem-log-telemetry-pipeline"
-version = "0.1.0"
+version = "1.0.0"
 description = "Python automation pipeline to ingest, normalize, and analyze Syslog and Windows Event telemetry for security detections."
 readme = "README.md"
 requires-python = ">=3.10"

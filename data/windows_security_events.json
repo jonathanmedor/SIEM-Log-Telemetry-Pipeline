@@ -1,0 +1,167 @@
+[
+  {
+    "timestamp": "2026-12-10T08:01:15Z",
+    "host": "DC-CORP-01",
+    "event_id": 4624,
+    "user": "jsmith",
+    "target_user": "jsmith",
+    "src_ip": "10.10.20.15",
+    "logon_type": "3",
+    "status": "0x0",
+    "message": "An account was successfully logged on (Kerberos network logon)."
+  },
+  {
+    "timestamp": "2026-12-10T08:15:02Z",
+    "host": "DC-CORP-01",
+    "event_id": 4624,
+    "user": "alopez",
+    "target_user": "alopez",
+    "src_ip": "10.10.20.18",
+    "logon_type": "2",
+    "status": "0x0",
+    "message": "An account was successfully logged on (Interactive workstation logon)."
+  },
+  {
+    "timestamp": "2026-12-10T09:30:05Z",
+    "host": "DC-CORP-01",
+    "event_id": 4625,
+    "user": "alopez",
+    "target_user": "alopez",
+    "src_ip": "192.0.2.88",
+    "logon_type": "3",
+    "status": "0xC000006A",
+    "message": "An account failed to log on (Bad password)."
+  },
+  {
+    "timestamp": "2026-12-10T09:30:42Z",
+    "host": "DC-CORP-01",
+    "event_id": 4625,
+    "user": "jsmith",
+    "target_user": "jsmith",
+    "src_ip": "192.0.2.88",
+    "logon_type": "3",
+    "status": "0xC000006A",
+    "message": "An account failed to log on (Bad password)."
+  },
+  {
+    "timestamp": "2026-12-10T09:31:18Z",
+    "host": "DC-CORP-01",
+    "event_id": 4625,
+    "user": "mchen",
+    "target_user": "mchen",
+    "src_ip": "192.0.2.88",
+    "logon_type": "3",
+    "status": "0xC000006A",
+    "message": "An account failed to log on (Bad password)."
+  },
+  {
+    "timestamp": "2026-12-10T09:32:01Z",
+    "host": "DC-CORP-01",
+    "event_id": 4625,
+    "user": "dpatel",
+    "target_user": "dpatel",
+    "src_ip": "192.0.2.88",
+    "logon_type": "3",
+    "status": "0xC000006A",
+    "message": "An account failed to log on (Bad password)."
+  },
+  {
+    "timestamp": "2026-12-10T09:32:39Z",
+    "host": "DC-CORP-01",
+    "event_id": 4625,
+    "user": "rkim",
+    "target_user": "rkim",
+    "src_ip": "192.0.2.88",
+    "logon_type": "3",
+    "status": "0xC000006A",
+    "message": "An account failed to log on (Bad password)."
+  },
+  {
+    "timestamp": "2026-12-10T09:33:10Z",
+    "host": "DC-CORP-01",
+    "event_id": 4740,
+    "user": "DC-CORP-01$",
+    "target_user": "rkim",
+    "src_ip": "192.0.2.88",
+    "logon_type": "",
+    "status": "0x0",
+    "message": "A user account was locked out due to repeated invalid logon attempts."
+  },
+  {
+    "timestamp": "2026-12-10T10:20:14Z",
+    "host": "WS-FIN-04",
+    "event_id": 4624,
+    "user": "mchen",
+    "target_user": "mchen",
+    "src_ip": "10.10.20.31",
+    "logon_type": "2",
+    "status": "0x0",
+    "message": "An account was successfully logged on."
+  },
+  {
+    "timestamp": "2026-12-10T11:45:00Z",
+    "host": "DC-CORP-01",
+    "event_id": 4672,
+    "user": "adm_kwhite",
+    "target_user": "adm_kwhite",
+    "src_ip": "10.10.10.5",
+    "logon_type": "10",
+    "status": "0x0",
+    "message": "Special privileges assigned to new logon during standard business hours."
+  },
+  {
+    "timestamp": "2026-12-10T03:22:45Z",
+    "host": "DC-CORP-01",
+    "event_id": 4672,
+    "user": "adm_backup",
+    "target_user": "adm_backup",
+    "src_ip": "10.10.99.44",
+    "logon_type": "10",
+    "status": "0x0",
+    "message": "Special privileges assigned to new RDP logon outside approved maintenance window."
+  },
+  {
+    "timestamp": "2026-12-10T03:24:12Z",
+    "host": "DC-CORP-01",
+    "event_id": 4728,
+    "user": "adm_backup",
+    "target_user": "svc_helpdesk",
+    "src_ip": "10.10.99.44",
+    "logon_type": "",
+    "status": "0x0",
+    "message": "A member was added to a security-enabled global group: Domain Admins."
+  },
+  {
+    "timestamp": "2026-12-10T03:26:50Z",
+    "host": "DC-CORP-01",
+    "event_id": 1102,
+    "user": "adm_backup",
+    "target_user": "adm_backup",
+    "src_ip": "10.10.99.44",
+    "logon_type": "",
+    "status": "0x0",
+    "message": "The audit log was cleared."
+  },
+  {
+    "timestamp": "2026-12-10T13:10:00Z",
+    "host": "DC-CORP-01",
+    "event_id": 4624,
+    "user": "dpatel",
+    "target_user": "dpatel",
+    "src_ip": "10.10.20.22",
+    "logon_type": "3",
+    "status": "0x0",
+    "message": "An account was successfully logged on."
+  },
+  {
+    "timestamp": "2026-12-10T14:05:33Z",
+    "host": "DC-CORP-01",
+    "event_id": 4720,
+    "user": "adm_kwhite",
+    "target_user": "jdoe_contractor",
+    "src_ip": "10.10.10.5",
+    "logon_type": "",
+    "status": "0x0",
+    "message": "A user account was created via approved onboarding ticket."
+  }
+]
