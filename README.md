@@ -1,5 +1,9 @@
 # SIEM Log Telemetry Pipeline
 
+<img width="1347" height="964" alt="SIEM Log Telemetry   Security Detection Dashboard" src="https://github.com/user-attachments/assets/92a99532-e120-4f9b-8dcb-439bcfce9cc4" />
+
+---
+
 A zero-dependency Python CLI telemetry ingestion, normalization, and rule-based detection pipeline designed to parse **Linux Syslog (RFC 3164 & RFC 5424)** and **Windows Security Event Log** exports, detect multi-stage attacks and policy violations, and generate SOC-ready deliverables.
 
 ---
